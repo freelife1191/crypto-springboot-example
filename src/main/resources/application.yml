@@ -1,0 +1,103 @@
+spring:
+  application:
+    name: crypto-springboot-example
+    version: 0.1.0.RC1
+  profiles:
+    active: local
+  boot:
+    admin:
+      client:
+        instance:
+          # Client display name (인스턴스명)
+          name: Client Server
+          # 인스턴트 URL
+          service-url: "http://localhost:8080"
+        # admin server url
+        url: "http://localhost:8090"
+        # // 클라이언트 자동 등록
+        auto-registration: true
+        username: ${ADMIN_SERVER_USERNAME:admin}
+        password: ${ADMIN_SERVER_PASSWORD:admin}
+
+mybatis:
+  mapper-locations:
+    - mapper/**/*.xml
+  type-aliases-package: com.freelife.domain, com.freelife.repository.mybatis
+  type-handlers-package: com.freelife.repository.mybatis
+  configuration:
+    database-id: H2
+    map-underscore-to-camel-case: false
+    auto-mapping-unknown-column-behavior: FAILING
+    cache-enabled: false
+    local-cache-scope: statement
+    arg-name-based-constructor-auto-mapping: true
+    auto-mapping-behavior: full
+
+crypto:
+  path: crypto/default/config.json
+  key: 8fc40b8e8aadbf4fe4cafe16dd52e1ea4a6abada47711097d59990eb4683b0cf
+  iv: '00000000000000000000000000000000'
+  seed: 5OZGS+iTcBti2uYGYk6M5WMXn9YrbT7x8lEKGvGtRbI6w2h6+lIriPm8N2Q++oh+b1V43YA4mVmAMvnuw62spcEJaWON/HRvrlzndTWnu5+KbHCQ25o5vEBrIM8=
+  credential: 2cjB/yZWe6Sonye+3RGuANxhn/8gzUXgs7JZOiwKcSOkhotEx8IMjOIPNh3gPlPpWy51g9UEd3kLe8p2BG8W4RpT2IkJGW6Rpf1KFkLNmVrFoLFRcnmW4mCsEmexmxDTFpLszUaNwTqZt8+uQXr9/gbRviO0IIALxgi0fMR9r4ZWCc+c7FIK5xZ0UhKBtWn8/YdVpLUymvUeA8VQeqG0Mw2Puze2w0KeFwd2+nMSfdMGaqT+U/ySxhc0twU9xQL1bRWQYBAiZ2J++QOJRm6izyyKJeZG7ZZXKIrxKkIB/Fjl1S+i0XXmy87N5HCYMUJ4bj+K7ooLsHG3uc/Dg5iq7BxHwAJj34FkkYYms34xyZ424Aaq+NDRNlBvG969K48jvDk6xjAy793Ql0JdS0zzlC+ebS2rrO79MCVo/Q1eWIbyNr7Hx0bxruYFUaH4BrcOcKzlqlPFYyxovsVEUYsD1Q==
+  hotel:
+    path: crypto/hotel/config.json
+    key: 794839940f4d20dac1b6508a165d1c8a69f5dcc8c7ef5466f81ce1b0244c4e3c
+    iv: '00000000000000000000000000000000'
+    seed: zFupaA5YGg3fVhgAo+i+1rSRV7vHaU5JJGECk5xfOaTrn1LNgq2qPnxEbAohuntjiAXNgYHLR8O4pDFZaY32HCrm028y8fKaazh7zVnR0Ydq5B9zjODiFdAxNQQ=
+    credential: 0g+h+hrETXwKz/7/pBW/tSQ0ZVGxA/05RA7UoCp68coO3ynxCoOU161+1ndEgqynL0Kq6EpQvH3uTtzi6iJvK7aoKTL9D5SRvaHhUOJfp7xzw5ZqD6gXHIvGszbC1sk9YVsuJPNMQweSflBlQ1fbiHGK/F0U1JDSuZbHLDHNkKuWXhh2wANNN+IEmOOA5N1H+/dxXy02T7HqlwO3j+HO0IoTRcwx+Wqqc0kZej1SAUVNsbMr7hD7WnYxelx/ymbbv7/T32uoIsafGdE+7QUb2dGyGd1Z9ls1+uoBiPSATpITLN0Z2JhpMZjpihg5lvWrWZwYsHGwLGLnOnHTbKzePmibn2Ps3KnUWixnkVOl5Mn5nNFTHZyc0o8FjfHBK9ni8XwG8SG98CqzOad1bpvtfjyj7X4IASmVbwroBmwwtZaVwquzPxq+DmtEPwu7rCZhcX+RLs4bMChqymdBdpbjoQ==
+  air:
+    path: crypto/air/config.json
+    key: 3974b3171e27aeba4543084e3d87c83eb4e8a27dc4209488c11c43464844f8ff
+    iv: '00000000000000000000000000000000'
+    seed: 2D05QOEw1R48oX9buj8+tM9PaJvOjjA8BATJt0YJ2Lbd5ofmT2GM+Q+wmjxvYlgya6mMT9KErmAt8/yNUD123XEN1SdTe/MnafnkGvI7W54ELTbjVpgKnYNHxpg=
+    credential: /gV0ZAPJZL4oG7T3jcd5ZBLxa36EghOaXTGG4D76zdhIN298j4g3mNhAJffaQbmzWjpGFjuvWxs0O2TTflG4QVbqx1njOTH/tWQouotQEF5u/TM/oiSj1ry9GlzQ6zknJj0iCnUFBOCxOXgfw4T3iJsQNnnpisiTqK+pPiRWJPEL9c0K7bzsDlQM2w2QH5umFUFhwMRWTcYQE2jjhnpcmlHifAQ4pZ5Fdgc8wCO2JnBAEJSSVwZa+VZSBHcBtJo18P8hRuDaT1m3qKAZm/XHbKWVRKjBwEd+2IJ49oTCGWjzne6SEydto8r9amjm9Yz29SJad5UCkvtu9yPb629GqQoauRdhmlIjivbCq8ZduI8BLpHgWsXaaUXa8c9sov6cwqL7EJu8dZiH1nZ+A3HC4YhjCpLh72TEUGAVDkMra0QmX1rLlx0iQH80W2clt1D135fj1yXuHopi5mevrjJhmA==
+
+# P6Spy SpringBoot 자동 방식: https://jong-bae.tistory.com/23
+decorator:
+  datasource:
+    p6spy:
+      enable-logging: true
+      custom-appender-class: com.p6spy.engine.spy.appender.Slf4JLogger
+      logging: slf4j
+      multiline: true
+
+springdoc:
+  open-api:
+    version: 0.1.0.RC1
+    info:
+      title: Crypto SpringBoot Example
+      description: Crypto 암복호화 라이브러리 사용 예제 프로젝트
+      version: 0.1.0.RC1
+      contact:
+        name: Crypto
+        email: crypto@freelife.com
+        url: git@bitbucket.org:freelife/crypto-springboot-example.git
+  api-docs:
+    enabled: true
+  swagger-ui:
+    path: /docs
+    deep-linking: true
+    disable-swagger-default-url: true
+    enabled: true
+    persist-authorization: false
+    operations-sorter: method
+    tags-sorter: alpha
+    show-common-extensions: true
+    syntax-highlight:
+      theme: obsidian
+      activated: true
+    show-extensions: true
+    doc-expansion: list
+    groups-order: asc
+  model-and-view-allowed: true
+  show-actuator: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # include: refresh, health, metrics, logfile, env
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
