@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>DB 암호화 라이브러리 내재화</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--b:#2F4FC9;--b2:#6F87E0;--b3:#AEBCEE;--b4:#DCE3F8;--b5:#EEF2FD;--ink:#14181F;--g1:#4A5160;--g2:#7B8294;--line:#E1E5EE}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0d1020;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+.slide{position:absolute;inset:0;background:#fff;display:none;overflow:hidden;color:var(--ink);
+  font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  word-break:keep-all;overflow-wrap:break-word;letter-spacing:-.01em}
+.slide.on{display:block}
+.notes{display:none}
+body.shownotes .slide.on .notes{display:block;position:absolute;left:0;right:0;bottom:0;max-height:46%;overflow:auto;background:rgba(13,16,32,.94);color:#fff;font-size:24px;line-height:1.55;padding:28px 112px;z-index:9;white-space:pre-line}
+/* frame */
+.top{position:absolute;left:112px;right:112px;top:58px;display:flex;justify-content:space-between;font-size:22px;font-weight:600;color:var(--g2);letter-spacing:.02em}
+.top .sec{color:var(--b);font-weight:700;display:flex;align-items:center;gap:12px}
+.top .sec i{width:14px;height:14px;background:var(--b);display:block}
+.hd{position:absolute;left:112px;top:112px;width:1600px}
+h2{margin:0;font-size:58px;line-height:1.28;font-weight:800;letter-spacing:-.035em;text-wrap:balance}
+h2 em{font-style:normal;color:var(--b)}
+.lead{margin:22px 0 0;font-size:28px;line-height:1.4;color:var(--g2);font-weight:500}
+.bd{position:absolute;left:112px;right:112px;top:350px;bottom:80px}
+.hr{position:absolute;left:112px;right:112px;top:344px;height:2px;background:var(--line)}
+/* blocks */
+.card{background:var(--b5);border-radius:10px;padding:36px 40px}
+.tag{display:inline-block;font-size:22px;font-weight:700;color:var(--b);background:#fff;border:1.5px solid var(--b3);border-radius:6px;padding:3px 14px}
+.ct{font-size:34px;font-weight:800;line-height:1.32;margin:22px 0 14px;letter-spacing:-.025em;text-wrap:balance}
+.cd{font-size:26px;line-height:1.5;color:var(--g1)}
+.row{display:flex;gap:28px}
+.strip{display:grid;border-top:3px solid var(--b)}
+.strip>div{padding:24px 30px 0 0}
+.strip>div+div{padding-left:30px;border-left:1px solid var(--line)}
+.k{font-size:22px;font-weight:800;color:var(--b);margin-bottom:8px;letter-spacing:0}
+.tx{font-size:26px;line-height:1.5;color:var(--g1)}
+.tx b,.cd b{color:var(--ink);font-weight:700}
+.chip{display:inline-block;font-size:24px;font-weight:700;border-radius:6px;padding:6px 18px;white-space:nowrap}
+.chip.on{background:var(--b);color:#fff}
+.chip.off{border:1.5px solid #C7CCDA;color:var(--g2)}
+.chip.mid{background:var(--b4);color:var(--b)}
+.tbl{width:100%}
+.tbl .th,.tbl .tr{display:grid;align-items:center;column-gap:36px}
+.tbl .th{font-size:22px;font-weight:700;color:var(--g2);padding:0 0 14px;border-bottom:2px solid var(--ink)}
+.tbl .tr{padding:20px 0;border-bottom:1px solid var(--line);font-size:27px;line-height:1.45;color:var(--g1)}
+.tbl .tr b{color:var(--ink)}
+.tbl .tr .h{font-weight:800;color:var(--ink);font-size:29px}
+.tbl .tr .bl{color:var(--b);font-weight:700}
+.flow{display:flex;align-items:stretch}
+.st{flex:1;background:var(--b5);border-radius:10px;padding:28px 30px}
+.st .n{width:44px;height:44px;border-radius:6px;background:var(--b);color:#fff;font-weight:800;font-size:24px;display:flex;align-items:center;justify-content:center;margin-bottom:18px}
+.st .t{font-size:30px;font-weight:800;line-height:1.3;letter-spacing:-.02em;margin-bottom:10px}
+.st .d{font-size:24px;line-height:1.5;color:var(--g1)}
+.ar{width:52px;flex:none;display:flex;align-items:center;justify-content:center}
+.ar svg{width:22px;height:34px}
+.dark{background:var(--b);color:#fff}
+.dark .top,.dark .top .sec{color:#BFCBF4}
+.dark .top .sec i{background:#fff}
+/* cover mosaic */
+.mo{position:absolute}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- ============ 표지 ============ -->
+<section class="slide" id="s0">
+  <svg width="1920" height="1080" viewBox="0 0 1920 1080" style="position:absolute;left:0;top:0">
+    <g>
+      <rect x="1240" y="0" width="240" height="64" fill="#2F4FC9"/>
+      <rect x="1480" y="0" width="120" height="64" fill="#DCE3F8"/>
+      <rect x="1680" y="300" width="240" height="26" fill="#2F4FC9"/>
+      <rect x="1500" y="326" width="200" height="130" fill="#EEF2FD"/>
+      <rect x="1700" y="326" width="220" height="130" fill="#DCE3F8"/>
+      <rect x="1700" y="456" width="220" height="40" fill="#fff"/>
+      <rect x="1740" y="496" width="180" height="250" fill="#2F4FC9"/>
+      <rect x="1560" y="560" width="180" height="186" fill="#DCE3F8"/>
+      <rect x="1380" y="746" width="360" height="26" fill="#2F4FC9"/>
+      <rect x="1000" y="820" width="380" height="26" fill="#2F4FC9"/>
+      <rect x="1000" y="846" width="380" height="110" fill="#DCE3F8"/>
+      <rect x="1380" y="772" width="360" height="308" fill="#2F4FC9"/>
+      <rect x="1740" y="746" width="180" height="334" fill="#EEF2FD"/>
+      <rect x="1000" y="956" width="380" height="124" fill="#EEF2FD"/>
+      <rect x="1740" y="880" width="180" height="200" fill="#2F4FC9"/>
+    </g>
+  </svg>
+  <div style="position:absolute;left:150px;top:318px;font-size:44px;font-weight:700;color:var(--b);letter-spacing:-.02em">상용 DB 암호화 솔루션 3종을 사내 라이브러리로</div>
+  <div style="position:absolute;left:146px;top:392px;font-size:104px;font-weight:800;letter-spacing:-.05em;line-height:1.15;white-space:nowrap">DB 암호화 라이브러리 <span style="color:var(--b)">내재화</span></div>
+  <div style="position:absolute;left:150px;top:560px;font-size:38px;font-weight:500;color:var(--g2);letter-spacing:-.02em;width:1250px;line-height:1.45">Rust 코어 하나로 Java · Oracle · MySQL,<br>그리고 glibc 2.12 서버까지</div>
+  <div style="position:absolute;left:150px;top:880px;display:flex;align-items:center;gap:22px">
+    <svg width="52" height="52" viewBox="0 0 48 48"><rect x="0" y="0" width="20" height="20" fill="#DCE3F8"/><rect x="24" y="0" width="24" height="20" fill="#2F4FC9"/><rect x="0" y="24" width="24" height="24" fill="#2F4FC9"/><rect x="28" y="24" width="20" height="24" fill="#AEBCEE"/></svg>
+    <div style="font-size:30px;font-weight:600;color:var(--ink)">권민승 <span style="color:var(--g2);font-weight:500;margin:0 8px">·</span> 백엔드 개발자 <span style="color:var(--g2);font-weight:500;margin:0 8px">·</span> 2024.07 – 2025.07</div>
+  </div>
+</section>
+
+<!-- ============ 01 ============ -->
+<section class="slide" id="s1">
+  <div class="top"><span class="sec"><i></i>문제</span><span>01 / 21</span></div>
+  <div class="hd"><h2>상용 솔루션 3종을 <em>서비스마다 따로</em> 쓰고 있었습니다</h2><p class="lead">비용·유지보수·보안 세 가지 문제, 그리고 세 가지 목표</p></div>
+  <div class="bd">
+    <div class="row" style="height:330px">
+      <div class="card" style="flex:1"><span class="tag">비용</span><div class="ct">증설할 때마다 라이선스가 늘어남</div><div class="cd">시스템을 증설·확장할 때마다 추가 라이선스와 업체 지원이 필요</div></div>
+      <div class="card" style="flex:1"><span class="tag">유지보수</span><div class="ct">서비스마다 다른 라이브러리</div><div class="cd">표준화되지 않은 라이브러리가 서비스마다 달라 유지보수가 불편</div></div>
+      <div class="card" style="flex:1"><span class="tag">보안</span><div class="ct">DBMS 안에 박힌 모듈 방식</div><div class="cd">DBMS 임베디드 모듈로 암복호화하는 방식은 데이터 유출에 취약</div></div>
+    </div>
+    <div class="strip" style="grid-template-columns:1.25fr 1fr 1fr 1fr;margin-top:48px">
+      <div><div class="k" style="color:var(--g2)">출발점</div><div class="tx">고객 정보 DB의 저장 암호화는 개인정보 안전조치의 핵심 요구</div></div>
+      <div><div class="k">목표 ①</div><div class="tx"><b>AWS KMS</b>로 키 체계를 하나로 통일</div></div>
+      <div><div class="k">목표 ②</div><div class="tx"><b>임베디드 방식</b> 암복호화 제거</div></div>
+      <div><div class="k">목표 ③</div><div class="tx">늘려도 추가 비용이 들지 않는 <b>사내 라이브러리</b></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 02 (blue) ============ -->
+<section class="slide dark" id="s2">
+  <div class="top"><span class="sec"><i></i>문제</span><span>02 / 21</span></div>
+  <div class="hd"><h2 style="font-size:64px;color:#BFCBF4">어려운 건 암호화가 아니라,<br><em style="color:#fff">이미 돌고 있는 모든 곳에서 그대로</em> 돌게 하는 것이었습니다</h2></div>
+  <div class="bd" style="top:430px">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px">
+      <style>#s2 .f{background:rgba(255,255,255,.11);border-radius:10px;padding:30px 36px;height:230px}#s2 .f .l{font-size:22px;font-weight:700;color:#BFCBF4}#s2 .f .v{font-size:50px;font-weight:800;letter-spacing:-.03em;margin:8px 0 10px;line-height:1.2}#s2 .f .d{font-size:24px;line-height:1.45;color:#DCE3F8}</style>
+      <div class="f"><div class="l">데이터 · SQL</div><div class="v">그대로 유지</div><div class="d">이미 암호화된 데이터와 쿼리를 고치지 않고 교체</div></div>
+      <div class="f"><div class="l">JDK</div><div class="v">6 ~ 21</div><div class="d">Oracle 11g에 내장된 JDK 6까지</div></div>
+      <div class="f"><div class="l">glibc</div><div class="v">2.12 ~ 최신</div><div class="d">CentOS 6.9 서버부터 최신 서버까지</div></div>
+      <div class="f"><div class="l">플랫폼</div><div class="v">4종</div><div class="d">Linux x86_64 · aarch64, Windows, macOS</div></div>
+      <div class="f"><div class="l">DB</div><div class="v">MySQL · Oracle</div><div class="d">쿼리 안에서 바로 암복호화</div></div>
+      <div class="f"><div class="l">문자셋</div><div class="v">UTF-8 · CP949</div><div class="d">일부 서비스의 CP949 데이터 포함</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 03 ============ -->
+<section class="slide" id="s3">
+  <div class="top"><span class="sec"><i></i>문제</span><span>03 / 21</span></div>
+  <div class="hd"><h2><em>프로토타입 이후</em>의 라이브러리와 운영 연동을 맡았습니다</h2><p class="lead">2명 · 프로젝트 기여도 80% · 저장소 기준 커밋 수</p></div>
+  <div class="bd" style="display:flex;gap:80px">
+    <div class="tbl" style="width:1130px;flex:none">
+      <div class="th" style="grid-template-columns:190px 1fr 110px"><span>기간</span><span>한 일</span><span>담당</span></div>
+      <div class="tr" style="grid-template-columns:190px 1fr 110px"><span class="bl">~ 2024.07</span><span><span class="h">알고리즘 설계, 프로토타입 라이브러리</span><br>키 구조와 암호화 규격의 출발점</span><span><span class="chip off" style="font-size:22px">동료</span></span></div>
+      <div class="tr" style="grid-template-columns:190px 1fr 110px"><span class="bl">2024.07–10</span><span><span class="h">Rust 학습과 JNI 라이브러리 개발</span><br>5주 실험 → 코어 · JNI 래퍼 · JDK 8 / 11+ 용 JAR</span><span><span class="chip on" style="font-size:22px">본인</span></span></div>
+      <div class="tr" style="grid-template-columns:190px 1fr 110px"><span class="bl">2024.11–12</span><span><span class="h">MySQL UDF · Oracle 함수 개발</span><br>쿼리에서 바로 암복호화, 기존 함수 이름 그대로 교체</span><span><span class="chip on" style="font-size:22px">본인</span></span></div>
+      <div class="tr" style="grid-template-columns:190px 1fr 110px"><span class="bl">2025.01–07</span><span><span class="h">확산과 운영 환경 대응</span><br>사내 발표 · 교체 가이드 · glibc 하한 · CentOS 6.9 레거시 · CP949</span><span><span class="chip on" style="font-size:22px">본인</span></span></div>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center">
+      <div style="font-size:22px;font-weight:700;color:var(--g2);align-self:flex-start;margin-bottom:6px">커밋 수</div>
+      <svg width="320" height="320" viewBox="-160 -160 320 320" style="margin-top:6px">
+        <g transform="rotate(-90)" fill="none" stroke-width="56">
+          <circle r="110" stroke="#2F4FC9" stroke-dasharray="79.69 611.46" stroke-dashoffset="0"/>
+          <circle r="110" stroke="#6F87E0" stroke-dasharray="355.07 336.08" stroke-dashoffset="-83.69"/>
+          <circle r="110" stroke="#AEBCEE" stroke-dasharray="184.98 506.17" stroke-dashoffset="-442.76"/>
+          <circle r="110" stroke="#DCE3F8" stroke-dasharray="55.40 635.75" stroke-dashoffset="-631.74"/>
+        </g>
+      </svg>
+      <div style="width:100%;margin-top:26px;font-size:26px">
+        <style>#s3 .lg{display:flex;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}#s3 .lg i{width:18px;height:18px;border-radius:3px;margin-right:16px;flex:none}#s3 .lg span{flex:1;color:var(--g1)}#s3 .lg b{font-size:30px}</style>
+        <div class="lg"><i style="background:#2F4FC9"></i><span>코어</span><b>133</b></div>
+        <div class="lg"><i style="background:#6F87E0"></i><span>적용 예제</span><b>70</b></div>
+        <div class="lg"><i style="background:#AEBCEE"></i><span>실험</span><b>31</b></div>
+        <div class="lg"><i style="background:#DCE3F8"></i><span>레거시</span><b>22</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 04 ============ -->
+<section class="slide" id="s4">
+  <div class="top"><span class="sec"><i></i>배우고 정하기</span><span>04 / 21</span></div>
+  <div class="hd"><h2>Java 개발자가 <em>Rust에 적응</em>하기까지</h2><p class="lead">강의로 배우고, 막힌 곳을 Rust 방식으로</p></div>
+  <div class="bd">
+    <div class="tbl">
+      <div class="th" style="grid-template-columns:260px 1fr 1fr"><span>막힌 곳</span><span>실제 장면</span><span>바꾼 방식</span></div>
+      <div class="tr" style="grid-template-columns:260px 1fr 1fr"><span class="h">객체지향 감각</span><span>enum 값마다 타입처럼 trait를 구현하려다 막힘</span><span class="bl">enum과 match로 키 길이 결정</span></div>
+      <div class="tr" style="grid-template-columns:260px 1fr 1fr"><span class="h">소유권 · 빌림</span><span>설정을 매번 clone으로 넘기고 unwrap을 많이 씀</span><span class="bl">오류는 Result로 돌려주고, 이후 unwrap 제거</span></div>
+      <div class="tr" style="grid-template-columns:260px 1fr 1fr"><span class="h">바이트와 문자열</span><span>암호문 바이트를 문자열로 바로 바꿔 값이 깨짐</span><span class="bl">출력 인코딩(Base64 · Hex)을 별도 계층으로 분리</span></div>
+    </div>
+    <div class="strip" style="grid-template-columns:1fr 1fr 1fr;margin-top:44px">
+      <div><div class="k">강의 · 책</div><div class="tx">Udemy 24개 섹션을 따라 하며 Java와 비교해 정리 (예제 162개)</div></div>
+      <div><div class="k">작은 실험</div><div class="tx">회사 실험 저장소에서 <b>5주</b></div></div>
+      <div><div class="k">AI 도구</div><div class="tx">개념은 Gemini · ChatGPT로 리서치, 코딩과 디버깅은 Cursor · Windsurf</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 05 ============ -->
+<section class="slide" id="s5">
+  <div class="top"><span class="sec"><i></i>배우고 정하기</span><span>05 / 21</span></div>
+  <div class="hd"><h2>왜 <em>JNI</em>, 왜 <em>Rust</em>였나</h2><p class="lead">고른 이유와 감수한 대가</p></div>
+  <div class="bd">
+    <div class="row" style="height:410px">
+      <div class="card" style="flex:1"><span class="tag">JNI</span><div class="ct">Java 서비스가 대부분, 로직은 바이너리 안에</div><div class="cd">사내 사용자 대부분이 Java/Spring. 네이티브 바이너리라 역공학이 어렵고, 보안 로직을 분리하고, 노출 인터페이스를 좁힐 수 있음</div></div>
+      <div class="card" style="flex:1"><span class="tag">Rust</span><div class="ct">메모리 안전성과 크로스 플랫폼</div><div class="cd">소유권과 컴파일 타임 검사로 메모리를 관리하고, 안전한 동시성, C/C++에 견줄 성능, cargo로 일관된 빌드·패키지</div></div>
+      <div class="card" style="flex:1;background:#fff;border:2px solid var(--b)"><span class="tag" style="background:var(--b);color:#fff;border-color:var(--b)">감수한 대가</span><div class="ct">장점만 보고 고르지 않았다</div><div class="cd">JNI는 복잡성 · 플랫폼 의존 · 빌드 부담. Rust는 학습 곡선, 긴 컴파일, 덜 성숙한 생태계</div></div>
+    </div>
+    <div style="margin-top:40px;border-top:3px solid var(--b);padding-top:24px;display:flex;gap:40px;align-items:baseline">
+      <div class="k" style="margin:0;flex:none">설계 원칙</div>
+      <div class="tx">다양한 환경에서 쓰도록 사용하는 쪽(Java·DB)에 의존성을 만들지 않음. 범용성과 호환성을 얻는 대신 <b>개발 시간을 감수</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 06 ============ -->
+<section class="slide" id="s6">
+  <div class="top"><span class="sec"><i></i>배우고 정하기</span><span>06 / 21</span></div>
+  <div class="hd"><h2>본 개발 전에 <em>위험한 것부터</em> 작은 실험으로 확인했습니다</h2><p class="lead">2024.08–09, 5주 동안 실험 저장소를 따로 두고 31번 커밋했습니다</p></div>
+  <div class="bd">
+    <div class="tbl">
+      <div class="th" style="grid-template-columns:600px 1fr 560px"><span>확인한 위험</span><span>방법</span><span>결과</span></div>
+      <div class="tr" style="grid-template-columns:600px 1fr 560px"><span class="h">Rust에서 AWS KMS를 부를 수 있나</span><span>작은 호출 예제</span><span class="bl">암·복호화 왕복 성공</span></div>
+      <div class="tr" style="grid-template-columns:600px 1fr 560px"><span class="h">Rust로 AES-CBC를 구현할 수 있나</span><span>검증된 RustCrypto 크레이트 사용</span><span class="bl">채택</span></div>
+      <div class="tr" style="grid-template-columns:600px 1fr 560px"><span class="h">기존 Java 구현과 같은 값이 나오나</span><span>Java가 만든 값과 Rust 결과를 대조</span><span class="bl">일치</span></div>
+      <div class="tr" style="grid-template-columns:600px 1fr 560px"><span class="h">Java에서 Rust를 어떻게 부르나</span><span>직접 FFI, jni 크레이트, 코드 생성기 비교</span><span class="bl">코드 생성기 + Gradle JAR</span></div>
+      <div class="tr" style="grid-template-columns:600px 1fr 560px"><span class="h">전체가 함께 도나</span><span>로직 + KMS + JNI + Gradle 통합</span><span class="bl">Java 테스트 통과, 코어의 출발점</span></div>
+    </div>
+    <div class="tx" style="margin-top:26px;color:var(--g2)">통합하면서 JNI로 노출하는 범위를 설정·유틸 객체까지에서 <b>세션 객체 하나</b>로 좁혔습니다</div>
+  </div>
+</section>
+
+<!-- ============ 07 ============ -->
+<section class="slide" id="s7">
+  <div class="top"><span class="sec"><i></i>배우고 정하기</span><span>07 / 21</span></div>
+  <div class="hd"><h2><em>코어는 하나</em>, 감싸는 층은 얇게</h2><p class="lead">세 호출 경로가 같은 코어를 씁니다</p></div>
+  <div class="bd">
+    <style>
+      #s7 .dg{display:flex;align-items:stretch;gap:0;height:316px}
+      #s7 .rows{flex:1;display:flex;flex-direction:column;justify-content:space-between}
+      #s7 .r{display:flex;align-items:center;height:92px}
+      #s7 .nb{flex:1;height:92px;border:2px solid var(--b3);border-radius:8px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:25px;font-weight:700;line-height:1.3;padding:0 14px;background:#fff}
+      #s7 .nb.e{background:var(--b5);border-color:var(--b5);color:var(--b)}
+      #s7 .a{width:44px;flex:none;display:flex;justify-content:center}
+      #s7 .core{width:420px;flex:none;margin-left:44px;background:var(--b);color:#fff;border-radius:10px;padding:30px 36px;display:flex;flex-direction:column;justify-content:center}
+      #s7 .core .l{font-size:22px;font-weight:700;letter-spacing:.1em;color:#BFCBF4}
+      #s7 .core .v{font-size:36px;font-weight:800;margin:8px 0 10px;letter-spacing:.02em}
+      #s7 .core .d{font-size:26px;line-height:1.5;color:#E8EDFC}
+    </style>
+    <div class="dg">
+      <div class="rows">
+        <div class="r"><div class="nb">Spring 서비스</div><div class="a"><svg width="20" height="30" viewBox="0 0 20 30"><path d="M4 3l12 12L4 27" fill="none" stroke="#AEBCEE" stroke-width="3"/></svg></div><div class="nb">JPA Converter ·<br>MyBatis TypeHandler</div><div class="a"><svg width="20" height="30" viewBox="0 0 20 30"><path d="M4 3l12 12L4 27" fill="none" stroke="#AEBCEE" stroke-width="3"/></svg></div><div class="nb e">JNI JAR</div></div>
+        <div class="r"><div class="nb">Oracle PL/SQL</div><div class="a"><svg width="20" height="30" viewBox="0 0 20 30"><path d="M4 3l12 12L4 27" fill="none" stroke="#AEBCEE" stroke-width="3"/></svg></div><div class="nb">Java 저장 함수</div><div class="a"><svg width="20" height="30" viewBox="0 0 20 30"><path d="M4 3l12 12L4 27" fill="none" stroke="#AEBCEE" stroke-width="3"/></svg></div><div class="nb e">JNI</div></div>
+        <div class="r"><div class="nb">MySQL 쿼리</div><div class="a"><svg width="20" height="30" viewBox="0 0 20 30"><path d="M4 3l12 12L4 27" fill="none" stroke="#AEBCEE" stroke-width="3"/></svg></div><div class="nb e" style="flex:2.1">UDF (C ABI)</div></div>
+      </div>
+      <div class="core"><div class="l">RUST CORE</div><div class="v">세션 · 키 · AES<br>해시 · 오류 코드</div><div class="d">세 경로가 같은 코어를 불러, 기능을 고치면 한 번에 반영</div></div>
+    </div>
+    <div class="strip" style="grid-template-columns:repeat(4,1fr);margin-top:46px">
+      <div><div class="k">Spring 독립</div><div class="tx">Spring 종속 코드는 라이브러리에 넣지 않음</div></div>
+      <div><div class="k">예외</div><div class="tx">Rust 오류 결과를 Java 런타임 예외로</div></div>
+      <div><div class="k">객체 수명</div><div class="tx">JDK 11+는 Cleaner, JDK 8은 finalize</div></div>
+      <div><div class="k">로딩</div><div class="tx">JAR 안 OS·아키텍처별 라이브러리를 임시 폴더에 풀어 로드</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 08 ============ -->
+<section class="slide" id="s8">
+  <div class="top"><span class="sec"><i></i>빌드 환경</span><span>08 / 21</span></div>
+  <div class="hd"><h2><em>생성기로 시작</em>해, 직접 쓰는 게 낫다는 결론까지</h2><p class="lead">JNI 빌드와 flapigen</p></div>
+  <div class="bd" style="display:flex;gap:64px">
+    <div class="tbl" style="flex:1">
+      <div class="th" style="grid-template-columns:170px 1fr"><span>시기</span><span>일</span></div>
+      <div class="tr" style="grid-template-columns:170px 1fr"><span class="bl">2024.08</span><span>직접 FFI, jni 크레이트, flapigen을 <b>같은 날 시험</b> → flapigen으로 Java JAR 성공</span></div>
+      <div class="tr" style="grid-template-columns:170px 1fr"><span class="bl">2024.11</span><span>생성된 Java(98줄)를 지우고 JDK 8·11+용으로 <b>직접 다듬은 Java</b>(341·323줄)로 교체</span></div>
+      <div class="tr" style="grid-template-columns:170px 1fr"><span class="bl">2025.02</span><span>JDK 6 대응을 위해 <b>flapigen 소스를 직접 수정</b></span></div>
+      <div class="tr" style="grid-template-columns:170px 1fr"><span class="bl">2025.05</span><span>레거시는 jni 크레이트만으로 <b>네이티브 함수 11개를 하루 만에</b> 작성<br>같은 Java 래퍼와 호환</span></div>
+    </div>
+    <div class="card" style="width:500px;flex:none;align-self:flex-start;display:flex;flex-direction:column;justify-content:center;padding:44px 44px 48px">
+      <div class="k" style="color:var(--g2)">노출 함수</div>
+      <div style="font-size:150px;font-weight:800;color:var(--b);letter-spacing:-.05em;line-height:1">11<span style="font-size:60px;letter-spacing:-.02em">개</span></div>
+      <div class="cd" style="margin-top:22px">열한 개뿐인 단순한 구성이라 생성기가 꼭 필요하지 않았습니다</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 09 ============ -->
+<section class="slide" id="s9">
+  <div class="top"><span class="sec"><i></i>빌드 환경</span><span>09 / 21</span></div>
+  <div class="hd"><h2><em>Mac 한 대</em>에서 명령 한 번으로 4개 플랫폼을 빌드했습니다</h2><p class="lead">수동 링커 → cross + Podman</p></div>
+  <div class="bd">
+    <div class="flow" style="height:300px">
+      <div class="st"><div class="n">1</div><div class="t">Gradle</div><div class="d">빌드 · 패키징 · 배포를 한 작업으로</div></div>
+      <div class="ar"><svg viewBox="0 0 22 34"><path d="M4 3l14 14L4 31" fill="none" stroke="#AEBCEE" stroke-width="3.5"/></svg></div>
+      <div class="st" style="flex:1.5"><div class="n">2</div><div class="t">cross + Podman</div><div class="d">Windows x86_64 · Linux x86_64 · aarch64는 컨테이너로, macOS arm64는 로컬에서</div></div>
+      <div class="ar"><svg viewBox="0 0 22 34"><path d="M4 3l14 14L4 31" fill="none" stroke="#AEBCEE" stroke-width="3.5"/></svg></div>
+      <div class="st"><div class="n">3</div><div class="t">JAR</div><div class="d">실행할 때 OS·아키텍처에 맞는 라이브러리를 골라 로드</div></div>
+      <div class="ar"><svg viewBox="0 0 22 34"><path d="M4 3l14 14L4 31" fill="none" stroke="#AEBCEE" stroke-width="3.5"/></svg></div>
+      <div class="st"><div class="n">4</div><div class="t">Maven</div><div class="d">사내 저장소 배포, 서비스는 의존성 한 줄로 사용</div></div>
+    </div>
+    <div style="margin-top:44px;border-top:3px solid var(--b);padding-top:24px">
+      <div class="k">여기까지 온 과정</div>
+      <div style="display:grid;grid-template-columns:1fr 1.1fr 1.3fr 1fr;gap:0;margin-top:14px">
+        <style>#s9 .h4{padding-right:30px}#s9 .h4+.h4{padding-left:30px;border-left:1px solid var(--line)}#s9 .h4 .dt{font-size:24px;font-weight:800;color:var(--b);margin-bottom:6px}</style>
+        <div class="h4"><div class="dt">2024.09</div><div class="tx">수동 링커(musl · mingw) 지정 → <b>실패</b></div></div>
+        <div class="h4"><div class="dt">2024.09</div><div class="tx">cross 설정을 번역하며 공부, Ubuntu 머신에서도 시도</div></div>
+        <div class="h4"><div class="dt">2024.09.30</div><div class="tx">타깃마다 JDK를 넣은 컨테이너 이미지 + <b>Podman</b></div></div>
+        <div class="h4"><div class="dt">2024.11</div><div class="tx">Colima(Oracle 테스트용 x86_64)와 zig로 타깃 glibc 고정</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 10 ============ -->
+<section class="slide" id="s10">
+  <div class="top"><span class="sec"><i></i>키와 안정성</span><span>10 / 21</span></div>
+  <div class="hd"><h2>키 서버를 따로 두지 않고 <em>KMS</em>로, 데이터 키는 <em>메모리에서만</em></h2><p class="lead">KMS를 고른 이유와 3단 키 구조</p></div>
+  <div class="bd">
+    <div style="display:flex;align-items:center;gap:0;height:84px;border-radius:10px;background:var(--b5);padding:0 36px;font-size:26px">
+      <span class="k" style="margin:0;color:var(--g2);width:84px;flex:none">기존</span><span style="color:var(--g1)">솔루션 3종이 키 서버를 각자 운영</span>
+      <svg width="40" height="30" viewBox="0 0 40 30" style="margin:0 28px"><path d="M2 15h30M24 5l10 10-10 10" fill="none" stroke="#6F87E0" stroke-width="3"/></svg>
+      <span class="k" style="margin:0;width:84px;flex:none">결정</span><span style="font-weight:700">이미 쓰던 AWS의 KMS</span>
+      <svg width="40" height="30" viewBox="0 0 40 30" style="margin:0 28px"><path d="M2 15h30M24 5l10 10-10 10" fill="none" stroke="#6F87E0" stroke-width="3"/></svg>
+      <span class="k" style="margin:0;width:84px;flex:none">효과</span><span style="font-weight:700">키 체계 하나, 키 서버 운영 없음</span>
+    </div>
+    <div class="flow" style="height:216px;margin-top:28px">
+      <div class="st" style="padding:24px 28px"><div class="t" style="font-size:28px"><span style="color:var(--b)">①</span> AWS KMS 마스터 키</div><div class="d">AWS 밖으로 나오지 않음</div></div>
+      <div class="ar"><svg viewBox="0 0 22 34"><path d="M4 3l14 14L4 31" fill="none" stroke="#AEBCEE" stroke-width="3.5"/></svg></div>
+      <div class="st" style="padding:24px 28px"><div class="t" style="font-size:28px"><span style="color:var(--b)">②</span> 암호화된 seed</div><div class="d">설정 파일에 있고, KMS 복호화를 거쳐야 평문이 나옴</div></div>
+      <div class="ar"><svg viewBox="0 0 22 34"><path d="M4 3l14 14L4 31" fill="none" stroke="#AEBCEE" stroke-width="3.5"/></svg></div>
+      <div class="st" style="padding:24px 28px"><div class="t" style="font-size:28px"><span style="color:var(--b)">③</span> 암호화된 규격</div><div class="d">seed에서 파생한 키로 풂. 알고리즘, 출력 형식, 데이터 키, IV, 해시 키가 들어 있음</div></div>
+      <div class="ar"><svg viewBox="0 0 22 34"><path d="M4 3l14 14L4 31" fill="none" stroke="#AEBCEE" stroke-width="3.5"/></svg></div>
+      <div class="st" style="padding:24px 28px;background:var(--b);color:#fff"><div class="t" style="font-size:28px"><span style="color:#BFCBF4">④</span> 세션 메모리의 데이터 키</div><div class="d" style="color:#E8EDFC">데이터 암복호화는 메모리에서 끝냄</div></div>
+    </div>
+    <div class="strip" style="grid-template-columns:1fr 1fr;margin-top:32px">
+      <div><div class="k">설정 생성 · 운영자가 한 번</div><div class="tx">랜덤 seed 생성 → KMS로 seed 암호화 → 파생 키로 규격을 암호화해 저장</div></div>
+      <div><div class="k">세션 생성 · 앱 기동 때 한 번</div><div class="tx">KMS로 seed 복호화(<b>네트워크 호출은 여기 한 번</b>) → 키 파생 → 규격 복호화 → 이후는 메모리</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 11 ============ -->
+<section class="slide" id="s11">
+  <div class="top"><span class="sec"><i></i>키와 안정성</span><span>11 / 21</span></div>
+  <div class="hd"><h2><em>실패는 코드로</em>, 공유 상태는 없게</h2><p class="lead">오류 코드화, panic 경로 축소, 응답 분리, 무상태 코어</p></div>
+  <div class="bd">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;height:100%">
+      <div class="card"><span class="tag">오류</span><div class="ct">오류는 코드로, 원인은 숨김</div><div class="cd">오류를 코드 체계로 정리하고, 메시지에 키 같은 상세 원인을 싣지 않음</div></div>
+      <div class="card"><span class="tag">panic</span><div class="ct">프로세스를 죽이는 경로 줄이기</div><div class="cd">오류를 Result로 돌려주고, 레거시에서는 unwrap을 걷어냄</div></div>
+      <div class="card"><span class="tag">DB 함수 응답</span><div class="ct">빈 값과 실패를 구분</div><div class="cd">빈 값·실패 때 입력을 그대로 돌려주던 UDF 동작을, NULL·빈 값을 돌려주는 변형으로 나눔</div></div>
+      <div class="card"><span class="tag">동시성</span><div class="ct">공유 상태가 없는 코어</div><div class="cd">코어 연산에 내부 가변 상태가 없고, JNI로는 세션 객체 하나만 노출</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 12 ============ -->
+<section class="slide" id="s12">
+  <div class="top"><span class="sec"><i></i>DB 연동</span><span>12 / 21</span></div>
+  <div class="hd"><h2>MySQL에서는 <em>쿼리 안에서 바로</em> 암복호화</h2><p class="lead">UDF와 동시성 실험</p></div>
+  <div class="bd">
+    <div style="display:flex;gap:64px;height:370px">
+      <div class="tbl" style="flex:1">
+        <div class="th" style="grid-template-columns:190px 1fr"><span>날짜</span><span>일</span></div>
+        <div class="tr" style="grid-template-columns:190px 1fr;padding:15px 0"><span class="bl">2024.11.04</span><span>UDF 첫 동작 (MySQL · MariaDB 컨테이너)</span></div>
+        <div class="tr" style="grid-template-columns:190px 1fr;padding:15px 0"><span class="bl">11.05–11</span><span>동시성 방식 네 가지를 따로 구현해 비교: <b>Mutex, Arc, OnceLock, 행 단위 락</b></span></div>
+        <div class="tr" style="grid-template-columns:190px 1fr;padding:15px 0"><span class="bl">2024.11.11</span><span><b>전역에서 한 번 초기화 + 스레드마다 복제</b>로 확정, 행마다 락을 잡지 않음</span></div>
+        <div class="tr" style="grid-template-columns:190px 1fr;padding:15px 0"><span class="bl">2025.05</span><span>실패 응답 정리: 빈 입력은 NULL, 실패는 빈 문자열. 두 동작을 별도 빌드로 보관</span></div>
+      </div>
+      <div class="card" style="width:500px;flex:none;padding:34px 38px">
+        <div class="k" style="color:var(--g2)">왜 UDF가 필요했나</div>
+        <div class="tx" style="margin-top:6px;line-height:1.7">· 기존 MySQL 함수를 쓰는 SQL<br>· DBA · 쿼리툴의 직접 조회<br>· DB 안의 배치 · 프로시저<br>· Java가 아닌 서비스</div>
+      </div>
+    </div>
+    <div class="strip" style="grid-template-columns:2.7fr 1fr;margin-top:36px">
+      <div><div class="k">구조</div><div class="tx">기존 솔루션 함수와 <b>같은 이름의 래퍼가 UDF를 부르게</b> 해 기존 SQL을 그대로 두고, 실패 응답도 기존 함수 동작에 맞춤</div></div>
+      <div><div class="k">대상 서버</div><div class="tx">MySQL 5.x와 8.x가 섞여 있음</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 13 ============ -->
+<section class="slide" id="s13">
+  <div class="top"><span class="sec"><i></i>DB 연동</span><span>13 / 21</span></div>
+  <div class="hd"><h2><em>데이터는 그대로</em> 두고, 함수만 바꿔 끼웠습니다</h2><p class="lead">기존 암호문과 SQL을 건드리지 않도록, 같은 이름·같은 형식의 함수를 만들었습니다</p></div>
+  <div class="bd">
+    <div class="row" style="gap:20px">
+      <div class="card" style="flex:1;padding:26px 28px"><div class="k">함수</div><div class="tx"><b>이름과 인자</b>를 같게</div></div>
+      <div class="card" style="flex:1;padding:26px 28px"><div class="k">암호문</div><div class="tx">솔루션마다 다른 <b>Base64 · Hex</b> 형식을 맞춤</div></div>
+      <div class="card" style="flex:1;padding:26px 28px"><div class="k">해시</div><div class="tx">기존 해시 함수도 <b>같은 이름</b>으로 대체</div></div>
+      <div class="card" style="flex:1;padding:26px 28px"><div class="k">오류</div><div class="tx">기존 함수의 <b>오류 동작</b>까지 재현</div></div>
+    </div>
+    <div class="strip" style="grid-template-columns:1fr 1fr;margin-top:34px">
+      <div><div class="k">구조</div><div class="tx">직접 함수는 솔루션 3종 모두 같고, 차이는 <b>래퍼</b>(인자 3개/5개, 반환형)와 <b>설정</b>(암호문 형식, 해시 알고리즘)에만</div></div>
+      <div><div class="k">교체 절차</div><div class="tx">기존 함수의 인자 구조 조회 → 기존 함수 삭제 → 같은 이름·인자로 새 함수 생성</div></div>
+    </div>
+    <div style="margin-top:34px;background:var(--b5);border-radius:10px;padding:26px 34px">
+      <div class="k">전환 절차</div>
+      <div style="display:flex;align-items:center;gap:18px;font-size:25px;font-weight:700;margin-top:4px">
+        <span>개발해 전달</span><span style="color:#8FA3E8">→</span><span>DBA 백업 후 prefix 붙인 함수 먼저 제공</span><span style="color:#8FA3E8">→</span><span>부서별 테스트 기간</span><span style="color:#8FA3E8">→</span><span style="color:var(--b)">원래 이름으로 교체</span>
+      </div>
+      <div class="tx" style="margin-top:8px;font-size:24px">기존 암호문은 다시 암호화하지 않고 그대로 복호화</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 14 ============ -->
+<section class="slide" id="s14">
+  <div class="top"><span class="sec"><i></i>DB 연동</span><span>14 / 21</span></div>
+  <div class="hd"><h2>Oracle은 <em>세 가지 방식을 시험</em>하고 JNI로 정했습니다</h2><p class="lead">순수 Java · extproc를 측정해 버림 — PL/SQL에서 같은 값으로 암호화 함수를 1,000회 반복한 소요 시간</p></div>
+  <div class="bd">
+    <style>
+      #s14 .g{display:grid;grid-template-columns:480px 1fr 230px 150px;column-gap:30px;align-items:center}
+      #s14 .gh{font-size:22px;font-weight:700;color:var(--g2);padding-bottom:12px;border-bottom:2px solid var(--ink)}
+      #s14 .gr{padding:0;height:112px;border-bottom:1px solid var(--line)}
+      #s14 .nm{font-size:29px;font-weight:800;line-height:1.3}
+      #s14 .ds{font-size:22px;color:var(--g2);font-weight:500;margin-top:2px;line-height:1.35}
+      #s14 .tk{position:relative;height:100%}
+      #s14 .tk .gl{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
+      #s14 .bar{position:absolute;top:41px;height:30px;border-radius:4px;background:#C7CCDA}
+      #s14 .bar.a{background:var(--b)}
+      #s14 .bar.s{background:#fff;border:2px solid var(--b3)}
+      #s14 .vl{font-size:27px;font-weight:700;color:var(--g1)}
+      #s14 .ax{position:relative;height:30px}
+      #s14 .ax span{position:absolute;top:-2px;transform:translateX(-50%);font-size:20px;color:var(--g2);font-weight:600}
+    </style>
+    <div class="g gh"><span>방식</span><div class="ax" style="height:22px"><span style="left:0%;transform:none">0</span><span style="left:22.2%">0.02</span><span style="left:44.4%">0.04</span><span style="left:66.7%">0.06</span><span style="left:88.9%">0.08초</span></div><span>1,000회 소요</span><span>판단</span></div>
+    <div class="g gr"><div><div class="nm">기존 솔루션</div><div class="ds">비교 기준</div></div><div class="tk"><i class="gl" style="left:22.2%"></i><i class="gl" style="left:44.4%"></i><i class="gl" style="left:66.7%"></i><i class="gl" style="left:88.9%"></i><div class="bar s" style="left:23.3%;width:7.8%"></div></div><div class="vl">0.021–0.028초</div><div><span class="chip off" style="font-size:22px">기준</span></div></div>
+    <div class="g gr"><div><div class="nm">순수 Java</div><div class="ds">KMS 요청 서명까지 구현 · JDK 6의 TLS 1.2 미지원</div></div><div class="tk"><i class="gl" style="left:22.2%"></i><i class="gl" style="left:44.4%"></i><i class="gl" style="left:66.7%"></i><i class="gl" style="left:88.9%"></i><div class="bar" style="left:77.8%;width:12.2%"></div></div><div class="vl">0.070–0.081초<div class="ds" style="margin:0">약 2~3배</div></div><div><span class="chip off" style="font-size:22px">버림</span></div></div>
+    <div class="g gr"><div><div class="nm">외부 프로시저</div><div class="ds">extproc로 호출 · 구동은 됐지만 JNI보다 느림</div></div><div class="tk"><i class="gl" style="left:22.2%"></i><i class="gl" style="left:44.4%"></i><i class="gl" style="left:66.7%"></i><i class="gl" style="left:88.9%"></i><div class="bar" style="left:36.7%;width:4.4%"></div></div><div class="vl">0.033–0.037초</div><div><span class="chip off" style="font-size:22px">버림</span></div></div>
+    <div class="g gr" style="border-bottom:2px solid var(--ink)"><div><div class="nm" style="color:var(--b)">Java 함수 + JNI</div><div class="ds">PL/SQL → Java 저장 함수 → JNI → Rust 코어</div></div><div class="tk"><i class="gl" style="left:22.2%"></i><i class="gl" style="left:44.4%"></i><i class="gl" style="left:66.7%"></i><i class="gl" style="left:88.9%"></i><div class="bar a" style="left:22.2%;width:8.9%"></div></div><div class="vl" style="color:var(--b)">0.020–0.028초</div><div><span class="chip on" style="font-size:22px">채택</span></div></div>
+    <div class="tx" style="margin-top:22px;font-size:24px"><b>측정 조건</b> 운영 부하와 다름 · <b>적용 절차</b> JDK 6로 컴파일한 JAR과 라이브러리 배치 → loadjava로 등록 → 라이브러리 로드·파일·네트워크 권한 부여</div>
+  </div>
+</section>
+
+<!-- ============ 15 ============ -->
+<section class="slide" id="s15">
+  <div class="top"><span class="sec"><i></i>레거시</span><span>15 / 21</span></div>
+  <div class="hd"><h2>로컬에서 되던 라이브러리가 <em>서버에서 로드되지 않았습니다</em></h2><p class="lead">서버의 glibc가 링크한 버전보다 낮으면 로드가 거부됩니다 — 가장 낮은 서버가 빌드 기준</p></div>
+  <div class="bd" style="display:flex;gap:56px">
+    <div style="width:640px;flex:none;display:flex;flex-direction:column">
+      <style>
+        #s15 .v{background:var(--b5);border-radius:10px;padding:22px 28px;position:relative}
+        #s15 .v .k{margin-bottom:6px}
+        #s15 .v .tx{font-size:25px;line-height:1.45}
+        #s15 .dn{height:30px;display:flex;justify-content:center;align-items:center}
+      </style>
+      <div class="v"><div class="k" style="color:var(--g2)">로컬 시험 환경</div><div class="tx">Apple Silicon + Colima x86_64 VM · Oracle 11g 컨테이너 · CentOS 6.9 빌드 컨테이너에서 <b>glibc · JDK 버전까지 맞춤</b></div></div>
+      <div class="dn"><svg width="30" height="22" viewBox="0 0 30 22"><path d="M3 4l12 14L27 4" fill="none" stroke="#6F87E0" stroke-width="3"/></svg></div>
+      <div class="v" style="background:#fff;border:2px solid var(--b3)"><div class="k">그래도 실서버에서는</div><div class="tx"><b>ORA-29532</b>로 실패</div></div>
+      <div class="dn"><svg width="30" height="22" viewBox="0 0 30 22"><path d="M3 4l12 14L27 4" fill="none" stroke="#6F87E0" stroke-width="3"/></svg></div>
+      <div class="v" style="background:var(--b);color:#fff"><div class="k" style="color:#BFCBF4">운영과 같은 환경의 테스트 DB 서버</div><div class="tx" style="color:#fff">Rust 1.63 빌드 환경을 직접 구성해 <b style="color:#fff">그 서버에서 빌드</b> → 정상 동작 확인</div></div>
+      <div class="tx" style="margin-top:14px;font-size:22px;color:var(--g2)">확인: 서버 <code style="font-family:ui-monospace,Menlo,monospace">getconf</code> · 산출물 <code style="font-family:ui-monospace,Menlo,monospace">objdump -p</code></div>
+    </div>
+    <div style="flex:1;position:relative">
+      <div class="k" style="color:var(--g2)">라이브러리가 요구하는 glibc 버전</div>
+      <svg width="1000" height="270" viewBox="0 0 1000 270" style="position:absolute;left:0;top:36px;overflow:visible">
+        <g font-size="22" font-weight="700" fill="#7B8294" font-family="Pretendard Variable,Pretendard,sans-serif">
+          <text x="0" y="62">2.29</text><text x="0" y="210">2.17</text><text x="0" y="272">2.12</text>
+        </g>
+        <g stroke="#E1E5EE" stroke-width="1.5" stroke-dasharray="5 6">
+          <line x1="70" y1="56" x2="1000" y2="56"/><line x1="70" y1="204" x2="1000" y2="204"/><line x1="70" y1="266" x2="1000" y2="266"/>
+        </g>
+        <path d="M110 56H290V266H830V204" fill="none" stroke="#2F4FC9" stroke-width="5" stroke-linejoin="round"/>
+        <circle cx="110" cy="56" r="13" fill="#fff" stroke="#2F4FC9" stroke-width="5"/>
+        <circle cx="290" cy="266" r="11" fill="#2F4FC9"/><circle cx="470" cy="266" r="11" fill="#2F4FC9"/><circle cx="650" cy="266" r="11" fill="#2F4FC9"/>
+        <circle cx="830" cy="204" r="16" fill="#2F4FC9"/>
+      </svg>
+      <style>
+        #s15 .pt{position:absolute;top:338px;width:150px;text-align:center;transform:translateX(-50%)}
+        #s15 .pt .d{font-size:22px;font-weight:800;color:var(--b)}
+        #s15 .pt .c{display:inline-block;font-size:20px;font-weight:700;border-radius:4px;padding:1px 10px;margin:6px 0 8px;background:var(--b4);color:var(--b)}
+        #s15 .pt .c.p{background:#fff;border:1.5px solid #C7CCDA;color:var(--g2)}
+        #s15 .pt .c.k2{background:var(--b);color:#fff}
+        #s15 .pt .x{font-size:22px;line-height:1.4;color:var(--g1)}
+      </style>
+      <div class="pt" style="left:110px"><div class="d">2024.11</div><span class="c p">문제</span><div class="x">첫 MySQL UDF 산출물이 빌드 환경의 glibc 요구</div></div>
+      <div class="pt" style="left:290px"><div class="d">2024.11</div><span class="c">시도</span><div class="x">extproc 시험하며 타깃 glibc 2.12로 링크</div></div>
+      <div class="pt" style="left:470px"><div class="d">2024.12</div><span class="c">시도</span><div class="x">JNI 라이브러리도 2.12로 링크</div></div>
+      <div class="pt" style="left:650px"><div class="d">2025.05.15</div><span class="c k2">결정</span><div class="x">2.12 서버용 Rust 1.63 레거시 저장소 시작</div></div>
+      <div class="pt" style="left:830px"><div class="d">2025.05.23</div><span class="c k2">결정</span><div class="x">코어 하한을 Rust 공식 하한 2.17로 고정</div></div>
+    </div>
+  </div>
+  <div style="position:absolute;left:112px;right:112px;top:944px;background:var(--b5);border-left:6px solid var(--b);border-radius:6px;padding:17px 28px;font-size:25px;line-height:1.4;color:var(--g1)"><b style="color:var(--b)">문자셋도 같은 이유로 놓쳤습니다</b> &nbsp; 로컬은 UTF-8, 실서버 시험도 영문 데이터뿐이라 EUC-KR 서버의 한글 깨짐은 부서 테스트에서 발견 → CP949 설정 추가</div>
+</section>
+
+<!-- ============ 16 ============ -->
+<section class="slide" id="s16">
+  <div class="top"><span class="sec"><i></i>레거시</span><span>16 / 21</span></div>
+  <div class="hd"><h2>서버의 <em>glibc</em>와 <em>Rust 지원 버전</em>을 먼저 확인하고 진행</h2><p class="lead">버린 방법과 고른 방법</p></div>
+  <div class="bd">
+    <div class="tbl">
+      <div class="th" style="grid-template-columns:480px 1fr 300px"><span>방법</span><span>결과와 이유</span><span>판단</span></div>
+      <div class="tr" style="grid-template-columns:480px 1fr 300px;padding:12px 0"><span class="h">musl 정적 링크</span><span>JDK를 넣은 빌드 이미지부터 실패. JVM과 DB 프로세스에 올라가는 라이브러리라 맞지 않음</span><span><span class="chip off">버림</span></span></div>
+      <div class="tr" style="grid-template-columns:480px 1fr 300px;padding:12px 0"><span class="h">최신 Rust + 타깃 glibc 2.12</span><span>cross의 zig 옵션으로 glibc 2.12에 맞춰 링크하니 구동은 됐지만, Rust 1.64부터 glibc 2.17 미만은 지원되지 않음</span><span><span class="chip off">운영 대상 제외</span></span></div>
+      <div class="tr" style="grid-template-columns:480px 1fr 300px;padding:12px 0"><span class="h" style="color:var(--b)">코어 하한을 glibc 2.17로 고정</span><span>zig 옵션(2.17)으로 링크할 glibc 버전을 고정. Rust 1.83 이상으로 개발한 코어이고, 배포한 서버는 모두 glibc 2.17 이상</span><span><span class="chip on">채택</span></span></div>
+      <div class="tr" style="grid-template-columns:480px 1fr 300px;padding:12px 0"><span class="h" style="color:var(--b)">Rust 1.63 별도 저장소</span><span>glibc 2.12를 지원하는 마지막 Rust. cross 없이 CentOS 6.9 컨테이너 안에서 직접 빌드</span><span><span class="chip on">채택</span></span></div>
+    </div>
+    <div style="margin-top:34px;background:var(--b);color:#fff;border-radius:10px;padding:28px 40px;font-size:32px;font-weight:700;letter-spacing:-.02em">운영 서버의 glibc는 바꿀 수 없어, 모두 서버에 맞춰 제공했습니다</div>
+    <div style="margin-top:22px;font-size:22px;line-height:1.5;color:var(--g2)">cross의 <b>zig 옵션</b>: 빌드 컨테이너의 glibc가 아니라 지정한 glibc 버전 기준으로 링크해서, 최신 빌드 이미지에서도 오래된 서버용 라이브러리를 만듦</div>
+  </div>
+</section>
+
+<!-- ============ 17 ============ -->
+<section class="slide" id="s17">
+  <div class="top"><span class="sec"><i></i>레거시</span><span>17 / 21</span></div>
+  <div class="hd"><h2><em>오래된 컴파일러</em>로 내려가면서 직접 채운 것들</h2><p class="lead">Rust 1.63의 대가</p></div>
+  <div class="bd">
+    <style>#s17 .c3{grid-template-columns:230px 1fr 1fr}#s17 .lg2{background:var(--b5);margin:0 -24px;padding-left:24px;padding-right:24px}</style>
+    <div class="tbl">
+      <div class="th c3" style="display:grid"><span>항목</span><span>코어</span><span style="color:var(--b)">CentOS 6.9용 레거시</span></div>
+      <div class="tr c3" style="padding:15px 0"><span class="h">Rust</span><span>1.83</span><span class="bl">1.63 (glibc 2.12를 지원하는 마지막 버전)</span></div>
+      <div class="tr c3" style="padding:15px 0"><span class="h">빌드</span><span>cross + Podman</span><span class="bl">CentOS 6.9 컨테이너 안에서 직접 빌드</span></div>
+      <div class="tr c3" style="padding:15px 0"><span class="h">AWS KMS</span><span>AWS SDK</span><span class="bl">SDK 없이 요청 서명(SigV4)을 직접 구현</span></div>
+      <div class="tr c3" style="padding:15px 0"><span class="h">JNI</span><span>코드 생성기</span><span class="bl">jni 크레이트로 바인딩을 직접 작성</span></div>
+      <div class="tr c3" style="padding:15px 0"><span class="h">의존성</span><span>최신 버전</span><span class="bl">1.63에서 빌드되는 버전으로 고정</span></div>
+      <div class="tr c3" style="padding:15px 0"><span class="h">JDK</span><span>8 · 11+</span><span class="bl">6</span></div>
+    </div>
+    <div style="margin-top:28px;border-top:3px solid var(--b);padding-top:22px;display:flex;gap:36px;align-items:baseline">
+      <div class="k" style="margin:0;flex:none">선을 긋는 점</div>
+      <div class="tx">암호 알고리즘을 새로 만든 것이 아니라, 검증된 HMAC 라이브러리로 <b>AWS의 요청 서명 규약</b>을 구현</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 18 ============ -->
+<section class="slide" id="s18">
+  <div class="top"><span class="sec"><i></i>결과</span><span>18 / 21</span></div>
+  <div class="hd"><h2>쓰는 쪽은 <em>의존성 하나, Bean 하나, 애너테이션 한 줄</em></h2><p class="lead">예제 · 가이드와 앱 레벨 vs DB 함수</p></div>
+  <div class="bd">
+    <div class="flow" style="height:176px">
+      <div class="st" style="padding:22px 26px"><div class="t" style="font-size:28px;margin-bottom:6px"><span style="color:var(--b)">①</span> 의존성</div><div class="d" style="font-size:23px">JDK 8용 · 11+용 JAR 중 선택</div></div>
+      <div class="ar"><svg viewBox="0 0 22 34"><path d="M4 3l14 14L4 31" fill="none" stroke="#AEBCEE" stroke-width="3.5"/></svg></div>
+      <div class="st" style="padding:22px 26px"><div class="t" style="font-size:28px;margin-bottom:6px"><span style="color:var(--b)">②</span> 설정</div><div class="d" style="font-size:23px">정해진 경로에서 자동 탐색</div></div>
+      <div class="ar"><svg viewBox="0 0 22 34"><path d="M4 3l14 14L4 31" fill="none" stroke="#AEBCEE" stroke-width="3.5"/></svg></div>
+      <div class="st" style="padding:22px 26px"><div class="t" style="font-size:28px;margin-bottom:6px"><span style="color:var(--b)">③</span> Bean</div><div class="d" style="font-size:23px">초기화 때 KMS와 통신하므로 싱글턴으로 한 번</div></div>
+      <div class="ar"><svg viewBox="0 0 22 34"><path d="M4 3l14 14L4 31" fill="none" stroke="#AEBCEE" stroke-width="3.5"/></svg></div>
+      <div class="st" style="padding:22px 26px"><div class="t" style="font-size:28px;margin-bottom:6px"><span style="color:var(--b)">④</span> 사용</div><div class="d" style="font-size:23px">JPA @Convert · MyBatis TypeHandler가 저장 때 암호화, 조회 때 복호화</div></div>
+    </div>
+    <div class="tbl" style="margin-top:34px">
+      <div class="th" style="grid-template-columns:250px 1fr 1fr"><span></span><span>앱 레벨 (Converter · TypeHandler)</span><span>DB 함수 (UDF · Java 함수)</span></div>
+      <div class="tr" style="grid-template-columns:250px 1fr 1fr;padding:13px 0"><span class="h" style="font-size:25px">SQL에 실리는 값</span><span>암호문</span><span>평문 (SQL·DB 로그에 남을 수 있음)</span></div>
+      <div class="tr" style="grid-template-columns:250px 1fr 1fr;padding:13px 0"><span class="h" style="font-size:25px">계산하는 곳</span><span>앱 서버</span><span>DB 서버</span></div>
+      <div class="tr" style="grid-template-columns:250px 1fr 1fr;padding:13px 0"><span class="h" style="font-size:25px">알맞은 경우</span><span>DB로 평문을 보내지 않을 때</span><span>기존 SQL과 쿼리툴을 그대로 쓸 때</span></div>
+    </div>
+    <div class="tx" style="margin-top:20px;font-size:24px;color:var(--g2)"><b style="color:var(--ink)">남긴 자료</b> Spring Boot 예제(컨트롤러 6종, Locust 비교 스크립트 9개)와 가이드 · MySQL · Oracle 설치 가이드 · 솔루션별 Oracle 교체 가이드 3종</div>
+  </div>
+</section>
+
+<!-- ============ 19 ============ -->
+<section class="slide" id="s19">
+  <div class="top"><span class="sec"><i></i>결과</span><span>19 / 21</span></div>
+  <div class="hd"><h2>암호화를 붙여도 <em>응답 시간은 크게 늘지 않았습니다</em></h2><p class="lead">Locust 측정, 목표 100 RPS · 등록 평균 23→27ms, 조회 평균 79ms</p></div>
+  <div class="bd">
+    <div class="row" style="gap:24px;height:200px">
+      <div class="card" style="flex:1;padding:28px 36px"><div class="k">등록 평균 · 암호화 적용</div><div style="font-size:84px;font-weight:800;color:var(--b);letter-spacing:-.04em;line-height:1.05">27<span style="font-size:40px">ms</span></div><div class="cd" style="font-size:23px">미적용 23ms · 100건 일괄 등록</div></div>
+      <div class="card" style="flex:1;padding:28px 36px"><div class="k">조회 평균 · 복호화 적용</div><div style="font-size:84px;font-weight:800;color:var(--b);letter-spacing:-.04em;line-height:1.05">79<span style="font-size:40px">ms</span></div><div class="cd" style="font-size:23px">1,000행 조회</div></div>
+      <div class="card" style="flex:1;padding:28px 36px"><div class="k">Oracle · 사용자 함수 1,000회</div><div style="font-size:84px;font-weight:800;color:var(--b);letter-spacing:-.04em;line-height:1.05">≈</div><div class="cd" style="font-size:23px">기존 솔루션과 같은 범위</div></div>
+    </div>
+    <style>
+      #s19 .bg{display:grid;grid-template-columns:420px 1fr 170px 150px;column-gap:28px;align-items:center}
+      #s19 .bh{font-size:22px;font-weight:700;color:var(--g2);padding-bottom:12px;border-bottom:2px solid var(--ink)}
+      #s19 .br{height:78px;border-bottom:1px solid var(--line);font-size:26px;color:var(--g1)}
+      #s19 .trk{position:relative;height:30px}
+      #s19 .trk .bar{position:absolute;left:0;top:0;height:30px;border-radius:4px;background:var(--b3)}
+      #s19 .trk .bar.m{background:var(--b)}
+      #s19 .trk .bv{position:absolute;top:-1px;font-size:27px;font-weight:800;color:var(--ink)}
+    </style>
+    <div style="margin-top:30px">
+      <div class="bg bh"><span>Locust 측정 (목표 100 RPS)</span><span>평균 응답 시간 (ms)</span><span>처리량</span><span>최소</span></div>
+      <div class="bg br"><span>100건 등록 · 암호화 미적용</span><div class="trk"><div class="bar" style="width:161px"></div><span class="bv" style="left:175px">23ms</span></div><span>99.5 RPS</span><span>14ms</span></div>
+      <div class="bg br"><span>100건 등록 · <b style="color:var(--b)">암호화 적용</b></span><div class="trk"><div class="bar m" style="width:189px"></div><span class="bv" style="left:203px;color:var(--b)">27ms</span></div><span>99.9 RPS</span><span>17ms</span></div>
+      <div class="bg br" style="border-bottom:2px solid var(--ink)"><span>1,000행 조회 · <b style="color:var(--b)">복호화 적용</b></span><div class="trk"><div class="bar m" style="width:553px"></div><span class="bv" style="left:567px;color:var(--b)">79ms</span></div><span>95.3 RPS</span><span>44ms</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 20 ============ -->
+<section class="slide" id="s20">
+  <div class="top"><span class="sec"><i></i>결과</span><span>20 / 21</span></div>
+  <div class="hd"><h2>AI에게 맡기되, <em>제약과 결정은 사람이</em></h2><p class="lead">AI와 일한 방식</p></div>
+  <div class="bd">
+    <div class="tbl">
+      <div class="th" style="grid-template-columns:260px 1fr"><span>단계</span><span>실제로 한 일</span></div>
+      <div class="tr" style="grid-template-columns:260px 1fr;padding:27px 0"><span class="h bl">배우기</span><span>강의·책으로 배우고, 궁금한 개념은 <b>Gemini · ChatGPT</b>로 리서치, 코딩·디버깅은 <b>Cursor · Windsurf</b></span></div>
+      <div class="tr" style="grid-template-columns:260px 1fr;padding:27px 0"><span class="h bl">요구서</span><span>레거시 작업 전에 AI에게 줄 요구서를 먼저 씀: <b>Rust 1.63 고정, 새 파일 금지, 새 의존성은 사람이 승인</b></span></div>
+      <div class="tr" style="grid-template-columns:260px 1fr;padding:27px 0"><span class="h bl">답변 검증</span><span>AI 답변을 파일로 저장하고, <b>채택한 부분</b>(jni 0.19 선택)만 코드에 반영</span></div>
+      <div class="tr" style="grid-template-columns:260px 1fr;padding:27px 0"><span class="h bl">비교 검토</span><span>로그 전송 에이전트 후보(Vector, Fluentd, Python)를 AI로 비교하되, <b>서로 모순되는 답은 채택하지 않음</b></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 21 (blue, last) ============ -->
+<section class="slide dark" id="s21">
+  <div class="top"><span class="sec"><i></i>결과</span><span>21 / 21</span></div>
+  <div class="hd"><h2 style="color:#fff">다음 프로젝트에 그대로 가져가는 기준</h2><p class="lead" style="color:#BFCBF4">배운 것</p></div>
+  <div class="bd" style="top:330px">
+    <style>#s21 .it{display:flex;gap:40px;align-items:flex-start;padding:44px 0;border-top:1.5px solid rgba(255,255,255,.3)}#s21 .it .no{font-size:30px;font-weight:800;width:64px;height:64px;border-radius:8px;background:#fff;color:var(--b);display:flex;align-items:center;justify-content:center;flex:none}#s21 .it .tt{font-size:42px;font-weight:800;letter-spacing:-.03em;line-height:1.3;margin-bottom:10px}#s21 .it .dd{font-size:29px;line-height:1.5;color:#DCE3F8}</style>
+    <div class="it"><div class="no">1</div><div><div class="tt">가장 낮은 환경이 기준이다</div><div class="dd">빌드 환경이 아니라, 실제로 올라갈 가장 오래된 서버(glibc 2.12)를 먼저 확인</div></div></div>
+    <div class="it"><div class="no">2</div><div><div class="tt">서버의 glibc와 Rust 지원 버전을 확인해, 지원되는 조합으로만 진행</div><div class="dd">돌아가도 지원되지 않으면 쓰지 않음. glibc 2.17 이상 서버는 Rust 1.83 이상, glibc 2.12 서버는 Rust 1.63</div></div></div>
+    <div style="border-top:1.5px solid rgba(255,255,255,.3);padding-top:36px">
+      <div style="font-size:30px;color:#DCE3F8;line-height:1.5"><b style="color:#fff">지금이라면</b> &nbsp; 컨테이너에서 통과해도 실서버에서는 다를 수 있으니, 반드시 실제 환경에서 테스트해 문제를 사전에 발견하고 대응하겠습니다</div>
+    </div>
+  </div>
+  <svg width="52" height="52" viewBox="0 0 48 48" style="position:absolute;right:112px;bottom:52px"><rect x="0" y="0" width="20" height="20" fill="#DCE3F8"/><rect x="24" y="0" width="24" height="20" fill="#fff"/><rect x="0" y="24" width="24" height="24" fill="#fff"/><rect x="28" y="24" width="20" height="24" fill="#AEBCEE"/></svg>
+</section>
+
+<!-- ============ 부록 A ============ -->
+<section class="slide" id="s22">
+  <div class="top"><span class="sec"><i></i>부록</span><span>A</span></div>
+  <div class="hd"><h2>키·호출 경계·권한·로그를 <em>이렇게 지켰습니다</em></h2><p class="lead">보안 면에서 이미 적용한 것</p></div>
+  <div class="bd" style="top:350px">
+    <style>#s22 .g2{display:grid;grid-template-columns:1fr 1fr;gap:32px}#s22 .cd{background:var(--b5);border-radius:10px;padding:38px 44px;min-height:290px}#s22 .cd h3{margin:0 0 6px;font-size:38px;font-weight:800;letter-spacing:-.03em;color:var(--b)}#s22 .cd .w{font-size:22px;font-weight:600;color:var(--g2);margin-bottom:20px}#s22 .cd .t{font-size:27px;line-height:1.55;color:var(--ink)}</style>
+    <div class="g2">
+      <div class="cd"><h3>키 접근</h3><div class="w">마스터 키는 밖으로 나오지 않게</div><div class="t">마스터 키는 KMS 안에만 두고, 복호화는 KMS를 거쳐서만 가능합니다. 전용 AWS 계정에서 관리하고, 접근 키는 개인용(각자 발급)과 서버용으로 나눠 개인 키는 퇴사 시 폐기했습니다.</div></div>
+      <div class="cd"><h3>FFI 경계</h3><div class="w">Java·DB와 Rust 사이의 호출 지점</div><div class="t">오류를 코드로 바꿔 돌려주고, 메시지에 키 같은 상세 원인이 담기지 않게 했습니다. unwrap을 없애 라이브러리 안에서 panic이 나는 경로를 줄였습니다.</div></div>
+      <div class="cd"><h3>DB 권한</h3><div class="w">함수를 아무 계정이나 쓰지 못하게</div><div class="t">함수 실행 권한을 계정 단위로 따로 부여합니다. Oracle은 자바 권한과 실행 권한 두 겹, MySQL은 실행 권한을 계정에 부여합니다.</div></div>
+      <div class="cd"><h3>로그</h3><div class="w">남기되, 비밀은 남기지 않게</div><div class="t">서버에는 디버그 용도로만 로그를 남겼고, 비밀값과 평문은 로그에 남지 않았습니다.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 부록 B ============ -->
+<section class="slide" id="s22c">
+  <div class="top"><span class="sec"><i></i>부록</span><span>B</span></div>
+  <div class="hd"><h2>앞으로 <em>보완하고 신경 쓸 것</em></h2><p class="lead">무엇이 문제이고, 어떻게 보완할지</p></div>
+  <div class="bd" style="top:330px">
+    <style>#s22c .r{display:grid;grid-template-columns:210px 1fr 1fr;column-gap:36px;padding:10px 0;border-bottom:1px solid var(--line);font-size:21px;line-height:1.4;color:var(--g1)}#s22c .r.h{font-size:21px;font-weight:700;color:var(--g2);border-bottom:2px solid var(--ink);padding:0 0 12px}#s22c .r b{color:var(--b);font-size:23px}#s22c .r .n{color:var(--ink);font-weight:600}</style>
+    <div class="r h"><span>항목</span><span>왜 신경 써야 하나</span><span>보완 방향</span></div>
+    <div class="r"><b>파일·네트워크 권한</b><span>설치 가이드의 초기 설정이 네이티브 라이브러리 로드 제한을 풀고, 모든 파일과 소켓을 허용하는 넓은 권한을 씀</span><span class="n">필요한 경로와 포트로만 좁히고, 라이브러리 로드는 계정 단위 권한으로 제한</span></div>
+    <div class="r"><b>MySQL 로그</b><span>general log가 켜져 있으면 DB 함수의 인자로 넘긴 평문이 로그에 그대로 남을 수 있음</span><span class="n">general log를 끄고, 평문이 로그에 남지 않는지 점검</span></div>
+    <div class="r"><b>모니터링</b><span>실패 처리용 별도 서버 없이 클라이언트별로 필요한 로그만 쌓아, 서버 쪽에서 전체 호출·실패 현황을 볼 수 없음</span><span class="n">클라이언트 로그를 읽어 서버로 전송해 호출·성공·실패를 모니터링 (→ 부록 D)</span></div>
+    <div class="r"><b>실패 처리</b><span>MySQL 함수는 초기화 단계의 오류가 호출 쪽에 전달되지 않아, 실패해도 문장이 정상 실행될 수 있음</span><span class="n">초기화 오류를 호출 쪽에 전달해 문장이 실패로 끝나게 함</span></div>
+    <div class="r"><b>키 유출·교체</b><span>KMS 키를 바꿔도, 이미 풀린 데이터 키가 유출된 경우에는 막지 못함</span><span class="n">새 KMS 키·설정 → 재시작 확인 → 옛 키 비활성화 순서를 문서화. 데이터 키 유출 시에는 DB 재암호화</span></div>
+    <div class="r"><b>빌드</b><span>빌드 뒤 glibc 요구 버전을 확인하는 단계가 없고 수동 확인뿐. 버전을 맞춘 컨테이너도 실서버와 달랐음</span><span class="n">버전 확인은 보조로 쓰고, 최종 확인은 대상 서버와 같은 환경에서 빌드</span></div>
+    <div class="r"><b>CI/CD 자동화</b><span>멀티플랫폼 빌드와 배포를 개발자 PC 한 대에서 수동으로 수행해, 빌드가 한 사람의 PC에 의존함</span><span class="n">빌드·테스트가 이미 컨테이너 기반이라 클라우드 CI/CD로 옮겨 자동화하고, 저장소 배포와 함께 서버용 산출물도 Admin 화면에서 내려받게 제공</span></div>
+    <div class="r"><b>JNI</b><span>노출하는 함수가 적은데도 코드 생성기를 쓰면 빌드 설정이 복잡해짐</span><span class="n">생성기 없이 jni 크레이트로 직접 작성</span></div>
+  </div>
+</section>
+
+<section class="slide" id="s22b">
+  <div class="top"><span class="sec"><i></i>부록</span><span>C</span></div>
+  <div class="hd"><h2>암호화·키 파생·해시의 <em>지금 방식과 보완 방향</em></h2><p class="lead">암호화·키 파생·해시가 각각 무엇인지부터</p></div>
+  <div class="bd" style="top:350px">
+    <style>#s22b .g3{display:grid;grid-template-columns:repeat(3,1fr);column-gap:36px}#s22b .cd{background:var(--b5);border-radius:10px;padding:34px 36px;display:flex;flex-direction:column}#s22b .cd h3{margin:0 0 10px;font-size:38px;font-weight:800;letter-spacing:-.03em;color:var(--b)}#s22b .cd .w{font-size:25px;line-height:1.5;color:var(--ink);font-weight:600;padding-bottom:22px;border-bottom:1px solid var(--b4)}#s22b .cd .k{font-size:20px;font-weight:700;color:var(--g2);letter-spacing:.04em;margin:22px 0 8px}#s22b .cd .t{font-size:24px;line-height:1.5;color:var(--g1)}#s22b .cd .t.n{color:var(--b);font-weight:700}</style>
+    <div class="g3">
+      <div class="cd"><h3>암호화</h3><div class="w">데이터를 열쇠로 잠가, 열쇠 없이는 읽을 수 없게 만드는 것</div>
+        <div class="k">지금 방식</div><div class="t">기존 솔루션이 만든 암호문과 같은 결과를 내고, 암호화된 컬럼을 그대로 검색해야 해서 같은 값은 같은 암호문이 나옴</div>
+        <div class="k">보완</div><div class="t n">매번 다른 값(nonce)을 쓰고 변조까지 검사하는 인증 암호화(AEAD). 검색은 별도 HMAC 컬럼으로</div></div>
+      <div class="cd"><h3>키 파생</h3><div class="w">기본이 되는 값(seed)에서 실제 암호화에 쓸 키를 만들어 내는 절차</div>
+        <div class="k">지금 방식</div><div class="t">기존 규격을 그대로 재현한 방식이라, 기존 암호문을 같은 키로 풀 수 있음</div>
+        <div class="k">보완</div><div class="t n">표준 방식(HKDF)으로 바꿔, 검증된 절차 위에서 키를 만들기</div></div>
+      <div class="cd"><h3>해시</h3><div class="w">데이터를 고정 길이의 지문으로 바꾸는 것. 되돌릴 수 없고, 같은 값인지 비교할 때 씀</div>
+        <div class="k">지금 방식</div><div class="t">키와 데이터를 이어 붙여 계산하는 단순한 방식으로, 기존 해시 결과를 재현</div>
+        <div class="k">보완</div><div class="t n">표준 방식(HMAC-SHA256)으로 바꿔, 키를 쓰는 해시를 안전하게</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 백업 B ============ -->
+<section class="slide" id="s23">
+  <div class="top"><span class="sec"><i></i>부록</span><span>D</span></div>
+  <div class="hd"><h2>사용 현황·키 이력 관리 서비스, <em>기획·개발 중이었습니다</em></h2><p class="lead">Admin 설계와 전송 테스트</p></div>
+  <div class="bd">
+    <div class="tbl">
+      <div class="th" style="grid-template-columns:190px 1fr"><span>항목</span><span>내용</span></div>
+      <div class="tr" style="grid-template-columns:190px 1fr;padding:17px 0"><span class="h bl">목적</span><span>보안 인증(ISMS) 심사 대응: 키 생성·폐기 이력, 사용 현황 로그</span></div>
+      <div class="tr" style="grid-template-columns:190px 1fr;padding:17px 0"><span class="h bl">수집</span><span>테이블·컬럼·작업 종류별 호출·에러 수를 1분마다 (0건도 상태 확인용으로 보냄)</span></div>
+      <div class="tr" style="grid-template-columns:190px 1fr;padding:17px 0"><span class="h bl">설계</span><span><b>클라이언트 → SQS → Lambda → DynamoDB</b>, 실패는 DLQ와 알림. Admin 화면은 Next.js, 인프라는 Pulumi</span></div>
+      <div class="tr" style="grid-template-columns:190px 1fr;padding:17px 0"><span class="h bl">비교한 대안</span><span>API Gateway → SQS 직결 vs Lambda 경유 / Vercel vs AWS Lambda 배포 / 자체 JWT vs Cognito</span></div>
+      <div class="tr" style="grid-template-columns:190px 1fr;padding:17px 0"><span class="h bl">진행 상태</span><span>Admin은 기획·설계 단계. 라이브러리에서 SQS로 직접 보내는 사용 현황 전송은 <b>테스트 버전까지</b>(2025-06). glibc 2.12 레거시 서버용 별도 전송 에이전트는 검토 단계</span></div>
+    </div>
+  </div>
+</section>
+
+</div>
+<script>
+(function(){
+  var st=document.getElementById('stage'),sl=[].slice.call(document.querySelectorAll('.slide')),cur=0;
+  function fit(){var s=Math.min(innerWidth/1920,innerHeight/1080);st.style.transform='translate('+((innerWidth-1920*s)/2)+'px,'+((innerHeight-1080*s)/2)+'px) scale('+s+')'}
+  function go(i){cur=Math.max(0,Math.min(sl.length-1,i));sl.forEach(function(e,k){e.classList.toggle('on',k===cur)});if(location.hash!=='#'+cur)history.replaceState(null,'','#'+cur)}
+  addEventListener('resize',fit);fit();
+  addEventListener('keydown',function(e){var k=e.key;
+    if(k==='ArrowRight'||k==='ArrowDown'||k==='PageDown'||k===' '||k==='Enter'){e.preventDefault();go(cur+1)}
+    else if(k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp'||k==='Backspace'){e.preventDefault();go(cur-1)}
+    else if(k==='Home')go(0);else if(k==='End')go(sl.length-1);
+    else if(k==='n'||k==='N')document.body.classList.toggle('shownotes');
+    else if(k==='f'||k==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}});
+  addEventListener('click',function(e){go(e.clientX>innerWidth/2?cur+1:cur-1)});
+  addEventListener('hashchange',function(){go(parseInt(location.hash.slice(1))||0)});
+  go(parseInt(location.hash.slice(1))||0);
+})();
+</script>
+</body>
+</html>
